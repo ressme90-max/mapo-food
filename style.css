@@ -307,3 +307,24 @@ main { max-width: var(--col); }
   .draw-fab { width: 64px; height: 64px; font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .mascot img { animation: none; } }
+
+/* ── 서울 확장: 구 고르기 ─────────────────────────── */
+button.area-badge {
+  width: auto; min-width: 56px; padding: 0 14px; border: none; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; transition: transform .15s;
+}
+button.area-badge:hover { transform: translateY(-2px); }
+.area-badge .caret { font-size: 11px; opacity: .85; }
+.gu-card { width: min(520px, 100%); max-height: 86vh; overflow: auto; }
+.gu-card h2 { font-size: 19px; margin: 0 0 14px; }
+.gu-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gu {
+  border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px;
+  padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.gu b { font-size: 15px; }
+.gu span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gu:hover { border-color: var(--accent); }
+.gu.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.gu.on span { color: var(--accent-text); opacity: .85; }
+@media (max-width: 420px) { button.area-badge { min-width: 46px; padding: 0 12px; } .gu b { font-size: 14px; } }

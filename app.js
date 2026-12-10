@@ -1,4 +1,4 @@
-// 마포 맛집 뽑기 — 7단계: 6단계 + 내 주변 맛집(F6) + 테마(F7)
+// 서울 맛집 뽑기 — 서울 확장: 25개 구 중 하나를 골라 불러오기 (구별 JSON 파일)
 
 // ── 고정 값 ─────────────────────────────
 const CATS = [            // PRD 3-3 업종 8분류 (화면 순서)
@@ -20,7 +20,10 @@ const decadeOf = y => y < 1990 ? 'd1980' : 'd' + Math.min(2020, Math.floor(y / 1
 const state = { dong: 'all', cat: 'all', age: 'all', decade: 'all' };
 const near = { on: false, radius: 1000, lat: null, lng: null };   // F6 (위치는 저장하지 않음)
 const RADII = [[500, '500m'], [1000, '1km'], [2000, '2km']];
-let data = null;          // mapo.json 전체
+let index = null;         // data/index.json (25개 구 목록)
+let data = null;          // 지금 고른 구의 데이터 (예: data/mapo.json)
+const guCache = new Map();
+const GU_KEY = 'mapofood.gu';
 let list = [];            // 가게 목록 (age, year 계산해서 붙임)
 let showAllDong = false;
 let recentDate = '';      // 기준일 1년 전 (신상 기준)
@@ -28,21 +31,53 @@ let recentDate = '';      // 기준일 1년 전 (신상 기준)
 const $ = id => document.getElementById(id);
 
 // ── 데이터 읽기 ─────────────────────────────
+function showLoadError(retry) {
+  const s = $('status');
+  s.hidden = false;
+  s.className = 'status error';
+  s.innerHTML = '데이터를 불러오지 못했어요. <button type="button" class="ghost" id="btnRetry">다시 시도</button>';
+  $('btnRetry').onclick = () => { s.className = 'status'; s.textContent = '데이터를 불러오는 중…'; retry(); };
+}
+
 async function load() {
   try {
-    const res = await fetch('data/mapo.json');
+    const res = await fetch('data/index.json');
     if (!res.ok) throw new Error(res.status);
-    data = await res.json();
-  } catch (e) {
-    const s = $('status');
-    s.className = 'status error';
-    s.innerHTML = '데이터를 불러오지 못했어요. <button type="button" class="ghost" id="btnRetry">다시 시도</button>';
-    $('btnRetry').onclick = () => { s.className = 'status'; s.textContent = '데이터를 불러오는 중…'; load(); };
-    return;
-  }
+    index = await res.json();
+  } catch (e) { return showLoadError(load); }
+  let saved = null;
+  try { saved = localStorage.getItem(GU_KEY); } catch (e) {}
+  const first = index.gu.find(g => g.slug === saved) || index.gu.find(g => g.slug === 'mapo') || index.gu[0];
+  await loadGu(first.slug);
+}
+
+// 구 하나 불러오기 — 한 번 받은 구는 기억해 두고 다시 받지 않음
+async function loadGu(slug) {
+  const g = index.gu.find(x => x.slug === slug);
+  const st = $('status');
+  st.hidden = false; st.className = 'status'; st.textContent = `${g.name} 데이터를 불러오는 중…`;
+  try {
+    if (!guCache.has(slug)) {
+      const res = await fetch(`data/${slug}.json`);
+      if (!res.ok) throw new Error(res.status);
+      guCache.set(slug, await res.json());
+    }
+  } catch (e) { return showLoadError(() => loadGu(slug)); }
+  data = guCache.get(slug);
   prepare();
-  $('status').hidden = true;
+  state.dong = 'all';                    // 동 목록은 구마다 달라요
+  showAllDong = false;
+  lastId = null;
+  try { localStorage.setItem(GU_KEY, slug); } catch (e) {}
+  const short = g.name.length > 2 ? g.name.replace(/구$/, '') : g.name;
+  $('btnGu').firstChild.textContent = short;
+  $('btnGu').setAttribute('aria-label', `지역: ${g.name} (바꾸기)`);
+  $('panelTag').textContent = `🧾 ${g.name} 음식점 공공데이터로 골라요`;
+  document.title = `${g.name} · 서울 맛집 뽑기`;
+  if (near.on) setDistances();
+  st.hidden = true;
   renderSource();
+  renderNear();
   render();
 }
 
@@ -213,7 +248,7 @@ function renderStats() {
 
 function renderSource() {
   $('source').innerHTML = `
-    <p>데이터: 공공데이터포털 행정안전부 일반음식점 인허가 정보 (기준일 ${data.baseDate}) · 영업 중 ${data.count.toLocaleString()}곳</p>
+    <p>데이터: 공공데이터포털 행정안전부 일반음식점 인허가 정보 (기준일 ${data.baseDate}) · ${data.name} 영업 중 ${data.count.toLocaleString()}곳 · 서울 ${index.gu.length}개 구 ${index.gu.reduce((n, g) => n + g.count, 0).toLocaleString()}곳</p>
     <p>업종은 인허가 업태, 개업 연도는 인허가일 기준이라 실제와 다를 수 있고, 폐업한 가게가 남아 있을 수 있어요.</p>
     <p>이 앱은 교육용 예제입니다.</p>`;
 }
@@ -256,7 +291,7 @@ function routeUrl(r) {
     const name = r.name.replace(/,/g, ' ');   // 쉼표는 링크 구분자라 공백으로
     return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${r.lat},${r.lng}`;
   }
-  return `https://map.kakao.com/?q=${encodeURIComponent('서울 마포구 ' + r.addr.split(',')[0])}`;
+  return `https://map.kakao.com/?q=${encodeURIComponent(`서울 ${data.name} ` + r.addr.split(',')[0])}`;
 }
 
 function distanceText(r) {
@@ -274,7 +309,7 @@ function showResult(r, total) {
     badge(AGE_NAME[r.age], r.age),
     badge(`${r.year}년 개업`),
   );
-  $('cardAddr').textContent = '서울 마포구 ' + r.addr;
+  $('cardAddr').textContent = `서울 ${data.name} ` + r.addr;
   const tel = $('cardTel');
   if (r.tel) {
     const a = document.createElement('a');
@@ -339,7 +374,7 @@ function renderNear() {
       const n = list.filter(r => r.dist != null && r.dist <= m).length;
       return chip(label, n, near.radius === m, () => { near.radius = m; renderNear(); render(); });
     }));
-    nearMessage(`현재 위치에서 ${RADII.find(r => r[0] === near.radius)[1]} 안의 가게만 보여 줘요. (좌표 없는 가게는 빠져요)`);
+    nearMessage(`현재 위치(${data.name})에서 ${RADII.find(r => r[0] === near.radius)[1]} 안의 가게만 보여 줘요. (다른 구·좌표 없는 가게는 빠져요)`);
   }
 }
 
@@ -351,21 +386,35 @@ function nearOff(msg = '', warn = false) {
   render();
 }
 
+function setDistances() {
+  for (const r of list) r.dist = r.lat == null ? null : haversine(near.lat, near.lng, r.lat, r.lng);
+}
+
+// 지금 위치가 어느 구인지 — 구 범위(bbox) 안에 있는 구 중 중심이 가장 가까운 구
+function guAt(lat, lng) {
+  const pad = 0.004;   // 약 400m 여유
+  const inside = index.gu.filter(g => g.bbox &&
+    lat >= g.bbox[0] - pad && lat <= g.bbox[2] + pad && lng >= g.bbox[1] - pad && lng <= g.bbox[3] + pad);
+  const pool = inside.length ? inside : index.gu.filter(g => g.center);
+  const best = pool.map(g => [g, haversine(lat, lng, g.center[0], g.center[1])]).sort((a, b) => a[1] - b[1])[0];
+  if (!best) return null;
+  if (!inside.length && best[1] > 8000) return null;   // 서울에서 멀리 떨어짐
+  return best[0];
+}
+
 function nearOn() {
   if (!('geolocation' in navigator)) return nearOff('이 브라우저는 위치 기능을 지원하지 않아요.', true);
   const btn = $('btnNear');
   btn.disabled = true;
   nearMessage('위치를 확인하는 중…');
-  navigator.geolocation.getCurrentPosition(pos => {
+  navigator.geolocation.getCurrentPosition(async pos => {
     btn.disabled = false;
     const { latitude: lat, longitude: lng } = pos.coords;
-    let min = Infinity;
-    for (const r of list) {
-      r.dist = r.lat == null ? null : haversine(lat, lng, r.lat, r.lng);
-      if (r.dist != null && r.dist < min) min = r.dist;
-    }
-    if (min > 5000) return nearOff('마포구 밖에 계셔서 주변 가게가 없어요.', true);   // F6-4
+    const g = guAt(lat, lng);
+    if (!g) return nearOff('서울 밖에 계셔서 주변 가게가 없어요.', true);   // F6-4
     Object.assign(near, { on: true, lat, lng });
+    if (g.slug !== data.slug) await loadGu(g.slug);                       // 내가 있는 구로 이동
+    setDistances();
     renderNear();
     render();
   }, () => {
@@ -373,6 +422,34 @@ function nearOn() {
     nearOff('위치를 확인할 수 없어요. 브라우저의 위치 권한을 확인해 주세요.', true);   // F6-3
   }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
 }
+
+// ── 구 고르기 ─────────────────────────────
+function openGuPicker() {
+  const box = $('guList');
+  box.replaceChildren(...index.gu.map(g => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gu' + (g.slug === data.slug ? ' on' : '');
+    b.setAttribute('aria-pressed', g.slug === data.slug);
+    b.innerHTML = '<b></b><span></span>';
+    b.firstChild.textContent = g.name;
+    b.lastChild.textContent = g.count.toLocaleString() + '곳';
+    b.onclick = async () => { closeGuPicker(); if (near.on) nearOff(); await loadGu(g.slug); };
+    return b;
+  }));
+  $('guPicker').hidden = false;
+  document.body.style.overflow = 'hidden';
+  (box.querySelector('.on') || box.firstChild).focus();
+}
+function closeGuPicker() {
+  $('guPicker').hidden = true;
+  document.body.style.overflow = '';
+  $('btnGu').focus();
+}
+$('btnGu').onclick = openGuPicker;
+$('btnGuClose').onclick = closeGuPicker;
+$('guPicker').addEventListener('click', e => { if (e.target === $('guPicker')) closeGuPicker(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('guPicker').hidden) closeGuPicker(); });
 
 $('btnNear').onclick = () => (near.on ? nearOff() : nearOn());
 

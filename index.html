@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>마포 맛집 뽑기</title>
-  <meta name="description" content="공공데이터로 고르는 마포구 맛집 뽑기">
+  <title>서울 맛집 뽑기</title>
+  <meta name="description" content="공공데이터로 고르는 서울 25개 구 맛집 뽑기">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script>
@@ -15,7 +15,7 @@
 <body>
   <header class="hero">
     <div class="hero-top">
-      <span class="area-badge" title="서울 마포구">마포</span>
+      <button type="button" id="btnGu" class="area-badge" title="지역 바꾸기" aria-haspopup="dialog">마포<span class="caret" aria-hidden="true">▾</span></button>
       <div class="icon-actions">
         <button type="button" id="btnTheme" class="icon-btn" title="테마 바꾸기">🎨<span class="sr-only">테마: <span id="themeName">기본</span></span></button>
         <button type="button" id="btnStats" class="icon-btn" title="통계 보기" aria-label="우리 동네 통계로 이동">📊</button>
@@ -24,7 +24,7 @@
     </div>
     <div class="hero-main">
       <div>
-        <h1>마포 맛집<br>뽑기</h1>
+        <h1>서울 맛집<br>뽑기</h1>
         <p class="sub">세 번 고르고, 한 번 굴리면 오늘의 한 끼</p>
       </div>
       <div class="mascot"><img src="images/logo.svg" alt="" width="120" height="120"></div>
@@ -41,7 +41,7 @@
     </section>
 
     <section class="panel" aria-label="조건 고르기">
-      <p class="panel-tag">🧾 마포구 음식점 공공데이터로 골라요</p>
+      <p class="panel-tag" id="panelTag">🧾 음식점 공공데이터로 골라요</p>
       <div class="q" aria-labelledby="h-dong">
         <h2 id="h-dong">어디서 먹을까요?</h2>
         <div class="chips" id="chipsDong"></div>
@@ -84,6 +84,15 @@
       <span class="go" aria-hidden="true">주사위를 눌러 뽑기 →</span>
     </div>
     <button type="button" id="btnDraw" class="draw-fab" aria-label="뽑기" title="뽑기">🎲</button>
+  </div>
+
+  <!-- 구 고르기 -->
+  <div class="overlay" id="guPicker" hidden>
+    <div class="card gu-card" role="dialog" aria-modal="true" aria-labelledby="guTitle">
+      <h2 id="guTitle">어느 구에서 먹을까요?</h2>
+      <div class="gu-list" id="guList"></div>
+      <button type="button" id="btnGuClose" class="btn" style="width:100%;margin-top:14px">닫기</button>
+    </div>
   </div>
 
   <!-- 뽑기 결과 (F5) -->
