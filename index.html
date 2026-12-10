@@ -13,17 +13,21 @@
   </script>
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <img class="logo" src="images/logo.svg" alt="" width="48" height="48">
-      <div>
-        <h1>마포 맛집 뽑기</h1>
-        <p class="sub">세 번 고르고, 한 번 굴리면 오늘의 한 끼</p>
+  <header class="hero">
+    <div class="hero-top">
+      <span class="area-badge" title="서울 마포구">마포</span>
+      <div class="icon-actions">
+        <button type="button" id="btnTheme" class="icon-btn" title="테마 바꾸기">🎨<span class="sr-only">테마: <span id="themeName">기본</span></span></button>
+        <button type="button" id="btnStats" class="icon-btn" title="통계 보기" aria-label="우리 동네 통계로 이동">📊</button>
+        <button type="button" id="btnReset" class="icon-btn" title="조건 초기화" aria-label="조건 초기화">↺</button>
       </div>
     </div>
-    <div class="top-actions">
-      <button type="button" id="btnTheme" class="ghost" title="테마 바꾸기">🎨 <span id="themeName">기본</span></button>
-      <button type="button" id="btnReset" class="ghost" title="조건 초기화">↺ 초기화</button>
+    <div class="hero-main">
+      <div>
+        <h1>마포 맛집<br>뽑기</h1>
+        <p class="sub">세 번 고르고, 한 번 굴리면 오늘의 한 끼</p>
+      </div>
+      <div class="mascot"><img src="images/logo.svg" alt="" width="120" height="120"></div>
     </div>
   </header>
 
@@ -36,22 +40,22 @@
       <p class="near-msg" id="nearMsg" role="status"></p>
     </section>
 
-    <section class="step" aria-labelledby="h-dong">
-      <h2 id="h-dong"><span class="num">1</span> 어디서 먹을까요?</h2>
-      <div class="chips" id="chipsDong"></div>
-      <button type="button" class="more" id="btnMoreDong" hidden>더 보기 ▾</button>
-    </section>
-
-    <section class="step" aria-labelledby="h-cat">
-      <h2 id="h-cat"><span class="num">2</span> 무엇을 먹을까요?</h2>
-      <div class="chips" id="chipsCat"></div>
-    </section>
-
-    <section class="step" aria-labelledby="h-age">
-      <h2 id="h-age"><span class="num">3</span> 어떤 가게가 좋아요?</h2>
-      <div class="chips" id="chipsAge"></div>
-      <div class="chips" id="decadeTag"></div>
-      <p class="hint">노포 = 문을 연 지 20년 이상 · 신상 = 1년 이내</p>
+    <section class="panel" aria-label="조건 고르기">
+      <p class="panel-tag">🧾 마포구 음식점 공공데이터로 골라요</p>
+      <div class="q" aria-labelledby="h-dong">
+        <h2 id="h-dong">어디서 먹을까요?</h2>
+        <div class="chips" id="chipsDong"></div>
+        <button type="button" class="more" id="btnMoreDong" hidden>더 보기 ▾</button>
+      </div>
+      <div class="q" aria-labelledby="h-cat">
+        <h2 id="h-cat">무엇을 먹을까요?</h2>
+        <div class="chips" id="chipsCat"></div>
+      </div>
+      <div class="q q-tint" aria-labelledby="h-age">
+        <h2 id="h-age">어떤 가게가 좋아요? <small>노포 = 20년 이상 · 신상 = 1년 이내</small></h2>
+        <div class="chips" id="chipsAge"></div>
+        <div class="chips" id="decadeTag"></div>
+      </div>
     </section>
 
     <section class="step" aria-labelledby="h-agebar">
@@ -75,8 +79,11 @@
   </main>
 
   <div class="bottom-bar">
-    <p class="count"><span id="matchText">조건에 맞는 가게</span> <strong id="matchCount">0</strong>곳</p>
-    <button type="button" id="btnDraw" class="draw">🎲 뽑기</button>
+    <div class="count-card">
+      <p class="count"><small id="matchText">조건에 맞는 가게</small><span><strong id="matchCount">0</strong>곳</span></p>
+      <span class="go" aria-hidden="true">주사위를 눌러 뽑기 →</span>
+    </div>
+    <button type="button" id="btnDraw" class="draw-fab" aria-label="뽑기" title="뽑기">🎲</button>
   </div>
 
   <!-- 뽑기 결과 (F5) -->

@@ -133,7 +133,7 @@ function render() {
   // 하단 바 (F2)
   const n = candidates().length;
   $('matchCount').textContent = n.toLocaleString();
-  $('matchText').textContent = n === 0 ? '조건을 넓혀 보세요 ·' : '조건에 맞는 가게';
+  $('matchText').textContent = n === 0 ? '조건을 넓혀 보세요' : '조건에 맞는 가게';
   $('btnDraw').disabled = n === 0;   // F2-2
 }
 
@@ -394,6 +394,7 @@ $('btnTheme').onclick = () => {
 };
 
 // ── 버튼 연결 ─────────────────────────────
+$('btnStats').onclick = () => $('h-stats').scrollIntoView({ behavior: 'smooth', block: 'start' });
 $('btnMoreDong').onclick = () => { showAllDong = !showAllDong; render(); };
 $('btnReset').onclick = () => {
   Object.assign(state, { dong: 'all', cat: 'all', age: 'all', decade: 'all' });
