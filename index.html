@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마포 맛집 뽑기</title>
+  <meta name="description" content="공공데이터로 고르는 마포구 맛집 뽑기">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // 저장된 테마를 화면이 그려지기 전에 먼저 적용 (깜빡임 방지, F7-2)
+    try { const t = localStorage.getItem('mapofood.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="images/logo.svg" alt="" width="48" height="48">
+      <div>
+        <h1>마포 맛집 뽑기</h1>
+        <p class="sub">세 번 고르고, 한 번 굴리면 오늘의 한 끼</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btnTheme" class="ghost" title="테마 바꾸기">🎨 <span id="themeName">기본</span></button>
+      <button type="button" id="btnReset" class="ghost" title="조건 초기화">↺ 초기화</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" class="status" role="status">데이터를 불러오는 중…</p>
+
+    <section class="near" aria-label="내 주변 맛집">
+      <button type="button" id="btnNear" class="near-toggle" aria-pressed="false">📍 내 주변 맛집</button>
+      <div class="chips" id="chipsRadius" hidden></div>
+      <p class="near-msg" id="nearMsg" role="status"></p>
+    </section>
+
+    <section class="step" aria-labelledby="h-dong">
+      <h2 id="h-dong"><span class="num">1</span> 어디서 먹을까요?</h2>
+      <div class="chips" id="chipsDong"></div>
+      <button type="button" class="more" id="btnMoreDong" hidden>더 보기 ▾</button>
+    </section>
+
+    <section class="step" aria-labelledby="h-cat">
+      <h2 id="h-cat"><span class="num">2</span> 무엇을 먹을까요?</h2>
+      <div class="chips" id="chipsCat"></div>
+    </section>
+
+    <section class="step" aria-labelledby="h-age">
+      <h2 id="h-age"><span class="num">3</span> 어떤 가게가 좋아요?</h2>
+      <div class="chips" id="chipsAge"></div>
+      <div class="chips" id="decadeTag"></div>
+      <p class="hint">노포 = 문을 연 지 20년 이상 · 신상 = 1년 이내</p>
+    </section>
+
+    <section class="step" aria-labelledby="h-agebar">
+      <h2 id="h-agebar">🏮 영업 연수 한눈에</h2>
+      <div class="agebar" id="ageBar"></div>
+      <div class="agelegend" id="ageLegend"></div>
+    </section>
+
+    <section class="step" aria-labelledby="h-stats">
+      <h2 id="h-stats">📊 우리 동네 통계</h2>
+      <ul class="summary" id="summary"></ul>
+      <div class="charts">
+        <div class="chart"><h3>동별 가게 수 (상위 10)</h3><div id="chartDong"></div></div>
+        <div class="chart"><h3>업종별 가게 수</h3><div id="chartCat"></div></div>
+        <div class="chart"><h3>개업 연대별 가게 수</h3><div id="chartDecade"></div></div>
+      </div>
+      <p class="hint">막대를 누르면 그 조건으로 걸러져요. 한 번 더 누르면 풀려요.</p>
+    </section>
+
+    <footer class="source" id="source"></footer>
+  </main>
+
+  <div class="bottom-bar">
+    <p class="count"><span id="matchText">조건에 맞는 가게</span> <strong id="matchCount">0</strong>곳</p>
+    <button type="button" id="btnDraw" class="draw">🎲 뽑기</button>
+  </div>
+
+  <!-- 뽑기 결과 (F5) -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardName" tabindex="-1">
+      <div class="rolling" id="rolling" aria-live="polite">
+        <img src="images/logo.svg" alt="" class="spin">
+        <p>주사위를 굴리는 중…</p>
+      </div>
+      <div class="result" id="result" hidden>
+        <p class="eyebrow">오늘의 한 끼는</p>
+        <h2 id="cardName"></h2>
+        <div class="badges" id="cardBadges"></div>
+        <dl class="info">
+          <dt>주소</dt><dd id="cardAddr"></dd>
+          <dt>전화</dt><dd id="cardTel"></dd>
+          <dt id="cardDistLabel" hidden>거리</dt><dd id="cardDist" hidden></dd>
+        </dl>
+        <div class="card-actions">
+          <a id="cardRoute" class="btn primary" target="_blank" rel="noopener">🧭 길찾기</a>
+          <button type="button" id="btnAgain" class="btn">🎲 다시 뽑기</button>
+          <button type="button" id="btnClose" class="btn">닫기</button>
+        </div>
+        <p class="pool" id="cardPool"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
