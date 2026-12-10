@@ -12,6 +12,7 @@
   --shadow: 0 2px 10px rgba(31, 42, 36, .06);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* display를 정한 요소도 hidden이면 확실히 숨기기 */
 html, body { margin: 0; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
